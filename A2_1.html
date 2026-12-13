@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Assignment 2 - Exercise 1</title>
+  </head>
+  <body>
+    <h1>Exercise 1: Five Numbers in Reverse Order</h1>
+    <p>Open the browser console (F12/Ctrl Shift J) to view the output.</p>
+
+    <script>
+      "use strict";
+
+      const numbers = [];
+
+      for (let i = 0; i < 5; i++) {
+        const input = prompt(`Enter number ${i + 1} of 5:`);
+        if (input === null) {
+          break;
+        }
+        const num = Number(input);
+        if (input.trim() === "" || Number.isNaN(num)) {
+          alert("Please enter a valid number.");
+          i--;
+          continue;
+        }
+        numbers.push(num);
+      }
+
+      for (let i = numbers.length - 1; i >= 0; i--) {
+        console.log(numbers[i]);
+      }
+    </script>
+  </body>
+</html>

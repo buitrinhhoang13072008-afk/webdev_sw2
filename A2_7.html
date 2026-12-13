@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Assignment 2 - Exercise 7</title>
+</head>
+<body>
+  <h1>Exercise 7: Custom Dice Roll Until Maximum</h1>
+  <ul id="rolls-list"></ul>
+
+  <script>
+    'use strict';
+
+    /**
+     * Returns a random integer between 1 and sides.
+     * @param {number} sides
+     * @returns {number}
+     */
+    function rollDice(sides) {
+      return Math.floor(Math.random() * sides) + 1;
+    }
+
+    const sidesInput = prompt('Enter the number of sides on the dice:');
+    const sides = parseInt(sidesInput, 10);
+
+    if (!Number.isNaN(sides) && sides >= 1) {
+      const listEl = document.getElementById('rolls-list');
+      let roll;
+
+      do {
+        roll = rollDice(sides);
+        const li = document.createElement('li');
+        li.textContent = roll;
+        listEl.appendChild(li);
+      } while (roll !== sides);
+    }
+  </script>
+</body>
+</html>

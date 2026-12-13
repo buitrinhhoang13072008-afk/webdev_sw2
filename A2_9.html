@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Assignment 2 - Exercise 9</title>
+</head>
+<body>
+  <h1>Exercise 9: Even Numbers</h1>
+  <p>Open the browser console (F12) to view the output.</p>
+
+  <script>
+    'use strict';
+
+    /**
+     * Returns a new array containing only the even numbers from the input array.
+     * @param {number[]} numbers
+     * @returns {number[]}
+     */
+    function even(numbers) {
+      const result = [];
+      for (let i = 0; i < numbers.length; i++) {
+        if (numbers[i] % 2 === 0) {
+          result.push(numbers[i]);
+        }
+      }
+      return result;
+    }
+
+    const originalNumbers = [2, 7, 4];
+    const evenNumbers = even(originalNumbers);
+
+    console.log('Original array:', originalNumbers);
+    console.log('Even numbers array:', evenNumbers);
+  </script>
+</body>
+</html>

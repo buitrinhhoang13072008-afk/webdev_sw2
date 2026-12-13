@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Assignment 2 - Exercise 3</title>
+</head>
+<body>
+  <h1>Exercise 3: Six Dogs</h1>
+  <ul id="dogs-list"></ul>
+
+  <script>
+    'use strict';
+
+    const dogs = [];
+
+    for (let i = 0; i < 6; i++) {
+      const name = prompt(`Enter the name of dog ${i + 1} of 6:`);
+      if (name === null) {
+        break;
+      }
+      const trimmed = name.trim();
+      if (trimmed === '') {
+        alert('Please enter a valid dog name.');
+        i--;
+        continue;
+      }
+      dogs.push(trimmed);
+    }
+
+    dogs.sort((a, b) => b.localeCompare(a));
+
+    const listEl = document.getElementById('dogs-list');
+    for (const dog of dogs) {
+      const li = document.createElement('li');
+      li.textContent = dog;
+      listEl.appendChild(li);
+    }
+  </script>
+</body>
+</html>

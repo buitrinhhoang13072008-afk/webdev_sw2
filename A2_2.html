@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Assignment 2 - Exercise 2</title>
+</head>
+<body>
+  <h1>Exercise 2: Participants</h1>
+  <ol id="participants-list"></ol>
+
+  <script>
+    'use strict';
+
+    const countInput = prompt('Enter the number of participants:');
+    const count = parseInt(countInput, 10);
+    const participants = [];
+
+    if (!Number.isNaN(count) && count > 0) {
+      for (let i = 0; i < count; i++) {
+        const name = prompt(`Enter name for participant ${i + 1}:`);
+        if (name === null) {
+          break;
+        }
+        const trimmed = name.trim();
+        if (trimmed === '') {
+          alert('Please enter a valid name.');
+          i--;
+          continue;
+        }
+        participants.push(trimmed);
+      }
+
+      participants.sort((a, b) => a.localeCompare(b));
+
+      const listEl = document.getElementById('participants-list');
+      for (const name of participants) {
+        const li = document.createElement('li');
+        li.textContent = name;
+        listEl.appendChild(li);
+      }
+    }
+  </script>
+</body>
+</html>

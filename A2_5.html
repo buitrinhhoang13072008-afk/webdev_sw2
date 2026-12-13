@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Assignment 2 - Exercise 5</title>
+</head>
+<body>
+  <h1>Exercise 5: Stop on Duplicate Number</h1>
+  <p>Open the browser console (F12) to view the output.</p>
+
+  <script>
+    'use strict';
+
+    const numbers = [];
+
+    while (true) {
+      const input = prompt('Enter a number:');
+      if (input === null) {
+        break;
+      }
+      if (input.trim() === '') {
+        alert('Please enter a valid number.');
+        continue;
+      }
+      const num = Number(input);
+      if (Number.isNaN(num)) {
+        alert('Please enter a valid number.');
+        continue;
+      }
+      if (numbers.includes(num)) {
+        alert(`The number ${num} has already been given.`);
+        console.log(`The number ${num} has already been given.`);
+        break;
+      }
+      numbers.push(num);
+    }
+
+    numbers.sort((a, b) => a - b);
+
+    for (const num of numbers) {
+      console.log(num);
+    }
+  </script>
+</body>
+</html>

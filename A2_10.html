@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Assignment 2 - Exercise 10</title>
+</head>
+<body>
+  <h1>Exercise 10: Voting Program</h1>
+  <p>Open the browser console (F12) to view the voting results.</p>
+
+  <script>
+    'use strict';
+
+    const candidateCount = parseInt(prompt('Enter the number of candidates:'), 10);
+    const candidates = [];
+
+    if (!Number.isNaN(candidateCount) && candidateCount > 0) {
+      for (let i = 1; i <= candidateCount; i++) {
+        const nameInput = prompt(`Name for candidate ${i}`);
+        if (nameInput === null) {
+          break;
+        }
+        const trimmedName = nameInput.trim();
+        if (trimmedName === '') {
+          alert('Please enter a valid candidate name.');
+          i--;
+          continue;
+        }
+        candidates.push({
+          name: trimmedName,
+          votes: 0,
+        });
+      }
+    }
+
+    if (candidates.length > 0) {
+      const voterCount = parseInt(prompt('Enter the number of voters:'), 10);
+
+      if (!Number.isNaN(voterCount) && voterCount > 0) {
+        for (let i = 1; i <= voterCount; i++) {
+          const vote = prompt(`Voter ${i}, enter the name of the candidate you vote for (leave empty for an empty vote):`);
+          if (vote === null || vote.trim() === '') {
+            continue;
+          }
+          const choice = vote.trim().toLowerCase();
+          const candidate = candidates.find((c) => c.name.toLowerCase() === choice);
+          if (candidate) {
+            candidate.votes += 1;
+          }
+        }
+      }
+
+      candidates.sort((a, b) => b.votes - a.votes);
+
+      console.log(`The winner is ${candidates[0].name} with ${candidates[0].votes} votes.`);
+      console.log('results:');
+      for (const candidate of candidates) {
+        console.log(`${candidate.name}: ${candidate.votes} votes`);
+      }
+    }
+  </script>
+</body>
+</html>

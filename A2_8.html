@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Assignment 2 - Exercise 8</title>
+</head>
+<body>
+  <h1>Exercise 8: Concatenate Strings</h1>
+  <p id="result"></p>
+
+  <script>
+    'use strict';
+
+    /**
+     * Concatenates all strings in an array without using Array.prototype.join.
+     * @param {string[]} strings
+     * @returns {string}
+     */
+    function concat(strings) {
+      let result = '';
+      for (let i = 0; i < strings.length; i++) {
+        result += strings[i];
+      }
+      return result;
+    }
+
+    const names = ['Johnny', 'DeeDee', 'Joey', 'Marky'];
+    document.getElementById('result').textContent = concat(names);
+  </script>
+</body>
+</html>
