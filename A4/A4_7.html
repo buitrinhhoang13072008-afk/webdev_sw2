@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Assignment 4 - Task 7</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/leaflet.css"
+    />
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        margin: 1rem;
+      }
+      form {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+      }
+      #address {
+        min-width: 18rem;
+      }
+      #map {
+        width: 100%;
+        height: 450px;
+        margin-top: 0.5rem;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Route to Metropolia Helsinki Campus (Myllypurontie 1)</h1>
+    <form id="route-form">
+      <input
+        id="address"
+        name="address"
+        type="text"
+        placeholder="Enter starting address (e.g. Kamppi, Helsinki)"
+        required
+      />
+      <input type="submit" value="Show Route" />
+    </form>
+    <p id="times"></p>
+    <div id="map"></div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/leaflet.js"></script>
+    <script src="Polyline.encoded.js"></script>
+    <script>
+      'use strict';
+
+      // Replace with your personal Digitransit API subscription key
+      // (register at https://portal-api.digitransit.fi/)
+      const DIGITRANSIT_API_KEY = 'YOUR_DIGITRANSIT_SUBSCRIPTION_KEY';
+
+      const GEOCODING_API = 'https://api.digitransit.fi/geocoding/v1/search';
+      const ROUTING_API =
+        'https://api.digitransit.fi/routing/v1/routers/hsl/index/graphql';
+
+      // Metropolia University of Applied Sciences - Myllypuro Campus
+      const DESTINATION = {
+        name: 'Metropolia Helsinki Campus (Myllypurontie 1, 00920 Helsinki)',
+        latitude: 60.2237,
+        longitude: 25.0785,
+      };
+
+      const form = document.getElementById('route-form');
+      const addressInput = document.getElementById('address');
+      const timesEl = document.getElementById('times');
+
+      const map = L.map('map').setView(
+        [DESTINATION.latitude, DESTINATION.longitude],
+        13
+      );
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution:
+          '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      }).addTo(map);
+
+      const routeLayer = L.layerGroup().addTo(map);
+      L.marker([DESTINATION.latitude, DESTINATION.longitude])
+        .addTo(map)
+        .bindPopup(DESTINATION.name);
+
+      function formatTime(timestamp) {
+        return new Date(timestamp).toLocaleTimeString([], {
+          hour: '2-digit',
+          minute: '2-digit',
+        });
+      }
+
+      async function geocodeAddress(address) {
+        const url = `${GEOCODING_API}?text=${encodeURIComponent(address)}&size=1`;
+        const response = await fetch(url, {
+          headers: {
+            'digitransit-subscription-key': DIGITRANSIT_API_KEY,
+          },
+        });
+        if (!response.ok) {
+          throw new Error(`Geocoding error: ${response.status}`);
+        }
+        const data = await response.json();
+        if (!data.features || data.features.length === 0) {
+          throw new Error('Address not found.');
+        }
+        const [longitude, latitude] = data.features[0].geometry.coordinates;
+        return {
+          latitude,
+          longitude,
+          label: data.features[0].properties.label,
+        };
+      }
+
+      async function getRoute(origin, target) {
+        const query = `{
+  plan(
+    from: {lat: ${origin.latitude}, lon: ${origin.longitude}}
+    to: {lat: ${target.latitude}, lon: ${target.longitude}}
+    numItineraries: 1
+  ) {
+    itineraries {
+      legs {
+        startTime
+        endTime
+        mode
+        duration
+        distance
+        legGeometry {
+          points
+        }
+      }
+    }
+  }
+}`;
+
+        const response = await fetch(ROUTING_API, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'digitransit-subscription-key': DIGITRANSIT_API_KEY,
+          },
+          body: JSON.stringify({ query }),
+        });
+
+        if (!response.ok) {
+          throw new Error(`Routing error: ${response.status}`);
+        }
+
+        const result = await response.json();
+        const itineraries = result.data?.plan?.itineraries;
+        if (!itineraries || itineraries.length === 0) {
+          throw new Error('No route found.');
+        }
+
+        return itineraries[0].legs;
+      }
+
+      function drawRoute(origin, target, legs) {
+        routeLayer.clearLayers();
+
+        L.marker([origin.latitude, origin.longitude])
+          .addTo(routeLayer)
+          .bindPopup(origin.label || 'Origin');
+
+        for (const leg of legs) {
+          let color = 'blue';
+          switch (leg.mode) {
+            case 'WALK':
+              color = 'green';
+              break;
+            case 'BUS':
+              color = 'red';
+              break;
+            case 'RAIL':
+              color = 'cyan';
+              break;
+            case 'TRAM':
+              color = 'magenta';
+              break;
+            default:
+              color = 'blue';
+              break;
+          }
+
+          const pointObjects = L.Polyline.fromEncoded(
+            leg.legGeometry.points
+          ).getLatLngs();
+          L.polyline(pointObjects, { color, weight: 5 }).addTo(routeLayer);
+        }
+
+        map.fitBounds([
+          [origin.latitude, origin.longitude],
+          [target.latitude, target.longitude],
+        ]);
+      }
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const address = addressInput.value.trim();
+        if (!address) {
+          return;
+        }
+
+        if (DIGITRANSIT_API_KEY === 'YOUR_DIGITRANSIT_SUBSCRIPTION_KEY') {
+          timesEl.textContent =
+            'Please set your DIGITRANSIT_API_KEY in A4_7.html before searching.';
+          return;
+        }
+
+        timesEl.textContent = 'Searching route...';
+
+        try {
+          const origin = await geocodeAddress(address);
+          const legs = await getRoute(origin, DESTINATION);
+          drawRoute(origin, DESTINATION, legs);
+
+          const startTime = formatTime(legs[0].startTime);
+          const endTime = formatTime(legs[legs.length - 1].endTime);
+          timesEl.textContent = `Start time: ${startTime} — End time: ${endTime}`;
+        } catch (error) {
+          console.error('Error fetching route:', error);
+          timesEl.textContent = `Could not load route: ${error.message}`;
+        }
+      });
+    </script>
+  </body>
+</html>
